@@ -8,8 +8,8 @@ export interface CalculationResult {
   company_fee: number;
 }
 
-// 佛山社保标准（硬编码，可以从数据库查询）
-const FOSHAN_CITY_NAME = '佛山';
+// 默认城市名称（硬编码，可以从数据库查询或让用户选择）
+const DEFAULT_CITY_NAME = '佛山';
 
 /**
  * 执行五险一金计算
@@ -27,15 +27,17 @@ export async function calculateInsurance(): Promise<CalculationResult[]> {
     const { data: cityData, error: cityError } = await supabase
       .from('cities')
       .select('*')
-      .eq('city_name', FOSHAN_CITY_NAME)
+      .eq('city_name', DEFAULT_CITY_NAME)
       .order('year', { ascending: false })
       .limit(1);
 
     if (cityError) {
+      console.error('城市标准查询错误详情:', cityError);
       throw new Error(`获取城市标准数据失败: ${cityError.message}`);
     }
     if (!cityData || cityData.length === 0) {
-      throw new Error(`未找到城市"${FOSHAN_CITY_NAME}"的标准数据`);
+      console.error(`未找到城市"${DEFAULT_CITY_NAME}"的标准数据，请先上传城市数据`);
+      throw new Error(`未找到城市"${DEFAULT_CITY_NAME}"的标准数据，请先上传城市标准数据`);
     }
 
     const cityRecord = cityData[0];
