@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import * as XLSX from 'xlsx';
 import { parseExcelData } from '@/lib/excel-parser';
-import { supabase } from '@/lib/supabase';
+import { getSupabaseClient } from '@/lib/supabase';
 
 // 路由配置 - 文件上传需要动态处理和更长超时
 export const dynamic = 'force-dynamic'; // 禁用静态优化
@@ -61,7 +61,7 @@ export async function POST(request: NextRequest) {
     let salariesErrorDetails = null;
 
     if (citiesData.length > 0) {
-      const { error: citiesError, data: citiesInserted } = await supabase
+      const { error: citiesError, data: citiesInserted } = await getSupabaseClient()
         .from('cities')
         .upsert(citiesData, { onConflict: 'city_name,year' })
         .select();
@@ -81,7 +81,7 @@ export async function POST(request: NextRequest) {
 
     // 插入工资数据
     if (salariesData.length > 0) {
-      const { error: salariesError, data: salariesInserted } = await supabase
+      const { error: salariesError, data: salariesInserted } = await getSupabaseClient()
         .from('salaries')
         .upsert(salariesData, { onConflict: 'employee_id,month' })
         .select();

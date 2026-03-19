@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { calculateInsurance } from '@/lib/calculator';
-import { supabase } from '@/lib/supabase';
+import { getSupabaseClient } from '@/lib/supabase';
 
 // 路由配置 - 计算可能需要较长时间
 export const dynamic = 'force-dynamic';
@@ -27,7 +27,7 @@ export async function POST(request: NextRequest) {
     console.log(`计算完成，共 ${results.length} 条结果，开始存储...`);
 
     // 清空旧结果表（可选：可以保留历史记录，这里简单清空）
-    const { error: deleteError } = await supabase
+    const { error: deleteError } = await getSupabaseClient()
       .from('results')
       .delete()
       .neq('id', '00000000-0000-0000-0000-000000000000'); // 删除所有记录
@@ -38,7 +38,7 @@ export async function POST(request: NextRequest) {
     }
 
     // 插入新计算结果
-    const { error: insertError } = await supabase
+    const { error: insertError } = await getSupabaseClient()
       .from('results')
       .insert(results);
 
@@ -106,7 +106,7 @@ export async function POST(request: NextRequest) {
 export async function GET() {
   try {
     // 获取最近的计算结果统计
-    const { data: recentResults, error } = await supabase
+    const { data: recentResults, error } = await getSupabaseClient()
       .from('results')
       .select('calculated_at')
       .order('calculated_at', { ascending: false })

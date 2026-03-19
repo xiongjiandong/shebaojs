@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { getSupabaseClient } from '@/lib/supabase';
 
 // 路由配置 - 动态数据
 export const dynamic = 'force-dynamic';
@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
     const offset = (page - 1) * limit;
 
     // 查询结果数据
-    const { data: results, error, count } = await supabase
+    const { data: results, error, count } = await getSupabaseClient()
       .from('results')
       .select('*', { count: 'exact' })
       .order('employee_name', { ascending: true })
@@ -64,7 +64,7 @@ export async function GET(request: NextRequest) {
  */
 export async function DELETE() {
   try {
-    const { error } = await supabase
+    const { error } = await getSupabaseClient()
       .from('results')
       .delete()
       .neq('id', '00000000-0000-0000-0000-000000000000');

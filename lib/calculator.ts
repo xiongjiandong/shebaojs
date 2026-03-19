@@ -1,4 +1,4 @@
-import { supabase } from './supabase';
+import { getSupabaseClient } from './supabase';
 
 // 计算结果的接口定义
 export interface CalculationResult {
@@ -24,7 +24,7 @@ const DEFAULT_CITY_NAME = '佛山';
 export async function calculateInsurance(): Promise<CalculationResult[]> {
   try {
     // 1. 获取佛山社保标准（获取最新年份的数据）
-    const { data: cityData, error: cityError } = await supabase
+    const { data: cityData, error: cityError } = await getSupabaseClient()
       .from('cities')
       .select('*')
       .eq('city_name', DEFAULT_CITY_NAME)
@@ -44,7 +44,7 @@ export async function calculateInsurance(): Promise<CalculationResult[]> {
     const { base_min, base_max, rate } = cityRecord;
 
     // 2. 获取所有员工工资数据
-    const { data: salariesData, error: salariesError } = await supabase
+    const { data: salariesData, error: salariesError } = await getSupabaseClient()
       .from('salaries')
       .select('employee_name, salary_amount');
 
