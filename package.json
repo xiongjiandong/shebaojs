@@ -5,8 +5,11 @@
   "scripts": {
     "dev": "next dev -p 3018",
     "build": "next build",
-    "start": "next start -p 3018",
+    "start": "next start",
     "lint": "eslint"
+  },
+  "engines": {
+    "node": ">=18"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.99.2",
